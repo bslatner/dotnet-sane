@@ -1,4 +1,6 @@
 use clap::Parser;
+use dotnet_sane::file_style::FileStyle;
+use std::fs;
 use std::path::PathBuf;
 
 #[derive(Debug, Parser)]
@@ -65,7 +67,15 @@ fn run_verify_workflow(file: &PathBuf) -> Result<(), Box<dyn std::error::Error>>
 }
 
 fn run_inspect_workflow(file: &PathBuf) -> Result<(), Box<dyn std::error::Error>> {
-    println!("run_inspect_workflow called with file={}", file.display());
+    let bytes =
+        fs::read(file).map_err(|error| format!("failed to read {}: {error}", file.display()))?;
+    let style = FileStyle::detect(&bytes);
+
+    println!("file={}", file.display());
+    println!("bom={:?}", style.bom);
+    println!("encoding={:?}", style.encoding);
+    println!("line_ending={:?}", style.line_ending);
+    println!("has_final_newline={}", style.has_final_newline);
 
     Ok(())
 }
